@@ -1702,7 +1702,7 @@ index d0d0030..bba7af8 100644
 +        return pos;
 +}
 diff --git a/before/src/cpm86/makefile b/after/src/cpm86/makefile
-index fe7d6ca..0340dd9 100644
+index fe7d6ca..115e72d 100644
 --- a/before/src/cpm86/makefile
 +++ b/after/src/cpm86/makefile
 @@ -1,19 +1,20 @@
@@ -2666,7 +2666,7 @@ index c7c58f1..db385e8 100644
  
 diff --git a/after/src/dos11/makefile b/after/src/dos11/makefile
 new file mode 100644
-index 0000000..b6323a6
+index 0000000..73789e0
 --- /dev/null
 +++ b/after/src/dos11/makefile
 @@ -0,0 +1,20 @@
@@ -2915,7 +2915,7 @@ index 33f5810..f1a17ef 100644
  	return &tm;
  }
 diff --git a/before/src/dos20/makefile b/after/src/dos20/makefile
-index 1d79bc0..cfa3c4f 100644
+index 1d79bc0..e6191ae 100644
 --- a/before/src/dos20/makefile
 +++ b/after/src/dos20/makefile
 @@ -1,22 +1,23 @@
@@ -3079,7 +3079,7 @@ index 0000000..1718fb3
 +    return _write(fd, &dummy, 0);
 +}
 diff --git a/before/src/graphics/makefile b/after/src/graphics/makefile
-index 3aaac92..5fe6614 100644
+index 3aaac92..b51506e 100644
 --- a/before/src/graphics/makefile
 +++ b/after/src/graphics/makefile
 @@ -6,20 +6,22 @@
@@ -3270,7 +3270,7 @@ index 37b9863..4e1a60e 100644
  math/fsubs87s.o
 +math/fmod.o
 diff --git a/before/src/makefile b/after/src/makefile
-index a6fbade..77feace 100644
+index a6fbade..13035ba 100644
 --- a/before/src/makefile
 +++ b/after/src/makefile
 @@ -1,3 +1,6 @@
@@ -3552,8 +3552,120 @@ index 0000000..2f95569
 +    a.w[3]|=sign;
 +    return a.d;
 +}
+diff --git a/before/src/math/frexp.asm b/after/src/math/frexp.asm
+index 325d8fc..a235795 100644
+--- a/before/src/math/frexp.asm
++++ b/after/src/math/frexp.asm
+@@ -20,10 +20,10 @@ dataseg	ends
+ 
+ ifdef FARPROC
+ 	extrn	$dldpss:far, $dst:far, $itod:far
+-	extrn	$dad:far, $dsb:far, $isnan:far
++	extrn	$dad:far, $dsb:far, $isnan:far, $dnorm:far, $dscale:far
+ else
+ 	extrn	$dldpss:near, $dst:near, $itod:near
+-	extrn	$dad:near, $dsb:near, $isnan:near
++	extrn	$dad:near, $dsb:near, $isnan:near, $dnorm:near, $dscale:near
+ endif
+ 
+ 	procdef _isnan,<<ddd,cdouble>>
+@@ -52,6 +52,9 @@ else
+ endif
+ 	pret
+ fr_nzero:
++	call $dnorm
++	mov bx,flprm
++	mov ax,-2[bx]
+ 	sub	ax,1022
+ 	mov	word ptr -2[bx],1022
+ 	ldptr	bx,i,es		;get pointer
+@@ -68,25 +71,9 @@ endif
+ 	procdef	ldexp, <<dou,cdouble>,<ii,word>>
+ 	lea	bx,word ptr dou		;compute address of first argument
+ 	call	$dldpss		;load it into the float primary
+-	mov	bx,flprm
+-	mov	ax,word ptr -2[bx]	;fetch current exponent value
+-	test	ax,ax
+-	jz	ld_zero
+-	add	ax,ii			;add i to exponent
+-	js	ld_underflow
+-	cmp	ax,2048
+-	jl	ld_ret
+-	mov	flterr_,UNDER_FLOW
+-	mov	ax,2047
+-ld_ret:
+-	mov	word ptr -2[bx],ax
+-ld_zero:
+-	pret
+-;
+-ld_underflow:
+-	mov	flterr_,UNDER_FLOW
+-	sub	ax,ax
+-	jmp	ld_ret
++    mov ax,ii
++    call $dscale
++    pret
+ 	pend	ldexp
+ ;
+ ;	modf(d, dptr)
+diff --git a/before/src/math/frexp87s.asm b/after/src/math/frexp87s.asm
+index f658d9b..1df96be 100644
+--- a/before/src/math/frexp87s.asm
++++ b/after/src/math/frexp87s.asm
+@@ -22,10 +22,10 @@ dataseg	ends
+ 
+ ifdef FARPROC
+ 	extrn	$dldpss:far, $dst:far, $itod:far
+-	extrn	$dad:far, $dsb:far, $isnan:far
++	extrn	$dad:far, $dsb:far, $isnan:far, $dnorm:far, $dscale:far
+ else
+ 	extrn	$dldpss:near, $dst:near, $itod:near
+-	extrn	$dad:near, $dsb:near, $isnan:near
++	extrn	$dad:near, $dsb:near, $isnan:near, $dnorm:near, $dscale:near
+ endif
+ 
+ 	procdef _isnan,<<ddd,cdouble>>
+@@ -56,6 +56,9 @@ else
+ endif
+ 	pret
+ fr_nzero:
++	call $dnorm
++	mov bx,flprm
++	mov ax,-2[bx]
+ 	sub	ax,1022
+ 	mov	word ptr -2[bx],1022
+ 	ldptr	bx,i,es		;get pointer
+@@ -109,25 +112,9 @@ endif
+ 	jnz	$ldexp87
+ 	lea	bx,word ptr dou		;compute address of first argument
+ 	call	$dldpss		;load it into the float primary
+-	mov	bx,flprm
+-	mov	ax,word ptr -2[bx]	;fetch current exponent value
+-	test	ax,ax
+-	jz	ld_zero
+-	add	ax,ii			;add i to exponent
+-	js	ld_underflow
+-	cmp	ax,2048
+-	jl	ld_ret
+-	mov	flterr_,UNDER_FLOW
+-	mov	ax,2047
+-ld_ret:
+-	mov	word ptr -2[bx],ax
+-ld_zero:
+-	pret
+-;
+-ld_underflow:
+-	mov	flterr_,UNDER_FLOW
+-	sub	ax,ax
+-	jmp	ld_ret
++    mov ax,ii
++    call $dscale
++    pret
+ $ldexp87:
+ 	fild	word ptr ii
+ 	fld	qword ptr dou
 diff --git a/before/src/math/fsubs.asm b/after/src/math/fsubs.asm
-index a1b80bf..91a91bf 100644
+index a1b80bf..b056d09 100644
 --- a/before/src/math/fsubs.asm
 +++ b/after/src/math/fsubs.asm
 @@ -41,8 +41,21 @@ endif
@@ -3629,7 +3741,34 @@ index a1b80bf..91a91bf 100644
  	sub	ax,1023		;switch from excess 1023 notation
  	add	ax,127		;into excess 127 notation
  	mov	dx,-4[si]
-@@ -294,8 +336,9 @@ rep	movs	byte ptr [di], byte ptr [si]
+@@ -274,11 +316,23 @@ dload2:
+ 	mov	cl,4
+ 	shr	ax,cl
+ 	and	ax,7ffH		;isolate exponent
+-	jz	loadzero
++    jnz sub_loadnormal
++    ; Exponent zero with a fraction is a subnormal, not zero.
++    mov ax,dx
++    and ax,0f00h
++    or ax,[bx]
++    or ax,2[bx]
++    or ax,4[bx]
++    jz loadzero
++    mov ax,1
++    and dh,15
++    jmp short sub_loadcopy
++sub_loadnormal:
++    and dh,15
++    or dh,10h
++sub_loadcopy:
+ 	sub	di,2
+ 	stos	word ptr [di]
+-	and	dh,15		;isolate fraction
+-	or	dh,10H		;put back "hidden" bit
+ 	mov	es:byte ptr 1[di],dh
+ 	mov	cx,6
+ 	inc	si
+@@ -294,8 +348,9 @@ rep	movs	byte ptr [di], byte ptr [si]
  	ret
  loadzero:
  	std
@@ -3640,7 +3779,29 @@ index a1b80bf..91a91bf 100644
  rep	stos	word ptr [di]
  	cld
  	pop	ds
-@@ -515,8 +558,6 @@ endif
+@@ -336,7 +391,7 @@ endif
+ dolds:
+ 	push	di
+ 	mov	di,flsec
+-	jmp	short dload
++	jmp	dload
+ 
+ 	intrdef $dstds	; store double float from primary using ds:bx
+ ifndef LONGPTR
+@@ -368,6 +423,12 @@ dodst:
+ 	and	dl,80H
+ 	sub	si,2
+ 	lods	word ptr [si];get exponent
++    cmp ax,1
++    jne sub_storeexp
++    test byte ptr 1[si],10h
++    jnz sub_storeexp
++    xor ax,ax
++sub_storeexp:
+ 	mov	cl,4
+ 	shl	ax,cl
+ 	or	ah,dl		;merge sign and exponent
+@@ -515,8 +576,6 @@ endif
  
  	intrdef $dng		;negate primary
  	mov	bx,flprm
@@ -3649,7 +3810,7 @@ index a1b80bf..91a91bf 100644
  	xor	byte ptr [bx],80H		;flip sign
  no_flip:
  	ret
-@@ -540,6 +581,12 @@ true:
+@@ -540,6 +599,12 @@ true:
  	mov	di,ds
  	mov	es,di
  	mov	di,flsec
@@ -3662,7 +3823,7 @@ index a1b80bf..91a91bf 100644
  	mov	al,byte ptr [si]
  	test	al,al		;is primary negative
  	js	dcneg
-@@ -583,6 +630,11 @@ cmp_return:
+@@ -583,6 +648,11 @@ cmp_return:
  					;and fall thru into add routine
  
  	intrdef $dad		;add secondary to primary
@@ -3674,16 +3835,33 @@ index a1b80bf..91a91bf 100644
  	pushf
  	push	bp
  	push	si
-@@ -791,7 +843,7 @@ norm_done:
- 	mov	word ptr -2[si],1
- 	jmp	short clr_fraction
+@@ -713,8 +783,9 @@ zero_result:
+ 	mov	di,ds
+ 	mov	es,di
+ 	mov	di,flprm
++	sub	di,2		;preserve the sign when a tiny result becomes zero
+ 	sub	ax,ax
+-	mov	cx,7
++	mov	cx,6
+ rep	stos	word ptr [di]
+ 	pop	di
+ 	pop	si
+@@ -787,11 +858,10 @@ norm_done:
+ ;
+ 	cmp	dx,0
+ 	jg	no_under
+-	mov	flterr_,UNDER_FLOW
+-	mov	word ptr -2[si],1
+-	jmp	short clr_fraction
++    call sub_denorm
++    jmp no_over
  no_under:
 -	cmp	dx,2048
 +	cmp	dx,2047
  	jl	no_over
  	mov	flterr_,OVER_FLOW
  	mov	word ptr -2[si],2047
-@@ -812,6 +864,11 @@ no_over:
+@@ -812,6 +882,11 @@ no_over:
  	ret
  ;
  	intrdef $ddv
@@ -3695,7 +3873,31 @@ index a1b80bf..91a91bf 100644
  		;double floating divide	(primary = primary/secondary)
  	pushf
  	push	bp
-@@ -946,6 +1003,11 @@ zero_bit:
+@@ -833,6 +908,23 @@ not_zero:
+ 	mov	flterr_,DIV_BY_ZERO
+ 	jmp	fault_handler
+ div_ok:
++    ; Division needs normalized significands. Normalize the primary in
++    ; place, and use a scratch copy of a subnormal divisor so flsec stays
++    ; reusable (atof/ftoa repeatedly divide by the same secondary).
++    mov si,bp
++    call sub_normalize
++    cmp word ptr -4[bx],1000h
++    jae sub_divready
++    mov si,bx
++    mov di,offset temp+6
++    mov cx,7
++    rep movsw
++    mov bx,offset temp+6
++    mov si,bx
++    call sub_normalize
++sub_divready:
++    mov ax,ds:-2[bp]
++    mov dx,-2[bx]
+ 	sub	ax,dx
+ 	add	ax,1019		;exp = Ep - Es
+ 	mov	ds:-2[bp],ax
+@@ -946,6 +1038,11 @@ zero_bit:
  ;
  ;
  	intrdef $dml
@@ -3707,7 +3909,152 @@ index a1b80bf..91a91bf 100644
  		;double floating multiply	(primary = primary * secondary)
  	pushf
  	push	bp
-@@ -1144,6 +1206,8 @@ pos_int:
+@@ -964,6 +1061,26 @@ prm_not_zero:
+ 	jnz	alt_not_zero
+ 	jmp	zero_result
+ alt_not_zero:
++    ; Partial products require normalized significands. Save a subnormal
++    ; secondary on the stack: temp is occupied by the product, and callers
++    ; may reuse flsec after this operation. Normal operands need no save.
++    xor bp,bp
++    call sub_normalize
++    cmp word ptr -4[bx],1000h
++    jae sub_mulready
++    push word ptr -2[bx]
++    push word ptr -4[bx]
++    push word ptr -6[bx]
++    push word ptr -8[bx]
++    push word ptr -10[bx]
++    push word ptr -12[bx]
++    mov si,bx
++    call sub_normalize
++    inc bp
++    mov si,flprm
++sub_mulready:
++    mov ax,-2[si]
++    mov dx,-2[bx]
+ 	add	ax,dx
+ 	sub	ax,1019
+ 	mov	-2[si],ax
+@@ -1090,6 +1207,15 @@ skip43:
+ 	add	temp+4,ax
+ 	adc	temp+6,dx
+ skip4:
++    test bp,bp
++    jz sub_mulrestored
++    pop word ptr -12[bx]
++    pop word ptr -10[bx]
++    pop word ptr -8[bx]
++    pop word ptr -6[bx]
++    pop word ptr -4[bx]
++    pop word ptr -2[bx]
++sub_mulrestored:
+ 	lea	di,-4[si]
+ 	mov	si,offset temp+6
+ 	mov	cx,5
+@@ -1141,9 +1267,110 @@ pos_int:
+ 	stos	word ptr [di]
+ 	jmp	do_normalize
+ ;
++sub_denorm proc near
++    mov flterr_,UNDER_FLOW
++    ; Keep exponent 1 with an explicit, possibly subnormal significand.
++    ; Jam discarded bits into the guard tail for final rounding.
++    mov cx,1
++    sub cx,dx
++    cmp cx,80
++    jbe sub_shiftloop
++    mov cx,80
++sub_shiftloop:
++    shr word ptr -4[si],1
++    rcr word ptr -6[si],1
++    rcr word ptr -8[si],1
++    rcr word ptr -10[si],1
++    rcr word ptr -12[si],1
++    jnc sub_shiftkeep
++    or word ptr -12[si],1
++sub_shiftkeep:
++    loop sub_shiftloop
++    mov dx,1
++    ret
++sub_denorm endp
++
++; Internal ABI for frexp/ldexp's software branches, also exported by m87s.
++; Unlike compiler dispatch entries these must always use the software
++; accumulators: callers have already selected the software branch.
++    public $dnorm, $dscale
++ifdef FARPROC
++$dnorm label far
++else
++$dnorm label near
++endif
++    push si
++    mov si,flprm
++    call sub_normalize
++    pop si
++    ret
++ifdef FARPROC
++$dscale label far
++else
++$dscale label near
++endif
++    push si
++    mov si,flprm
++    cmp word ptr -2[si],0
++    je sub_scaledone
++    cmp word ptr -2[si],2047
++    je sub_scaledone
++    call sub_normalize
++    mov cx,ax
++    add ax,-2[si]
++    jno sub_scalerange
++    test cx,cx
++    js sub_scaleunder
++    jmp sub_scaleover
++sub_scalerange:
++    cmp ax,2047
++    jge sub_scaleover
++    cmp ax,0
++    jg sub_scalesave
++    mov dx,ax
++    ; Avoid overflowing 1-DX for a very large negative scale.
++    cmp dx,-79
++    jge sub_scaletiny
++sub_scaleunder:
++    mov dx,-79
++sub_scaletiny:
++    call sub_denorm
++    mov ax,dx
++sub_scalesave:
++    mov -2[si],ax
++sub_scaledone:
++    pop si
++    ret
++sub_scaleover:
++    mov flterr_,OVER_FLOW
++    mov word ptr -2[si],2047
++    mov word ptr -4[si],1000h
++    mov word ptr -6[si],0
++    mov word ptr -8[si],0
++    mov word ptr -10[si],0
++    mov word ptr -12[si],0
++    jmp sub_scaledone
++
++sub_normalize proc near
++sub_normloop:
++    cmp word ptr -4[si],1000h
++    jae sub_normdone
++    shl word ptr -12[si],1
++    rcl word ptr -10[si],1
++    rcl word ptr -8[si],1
++    rcl word ptr -6[si],1
++    rcl word ptr -4[si],1
++    dec word ptr -2[si]
++    jmp sub_normloop
++sub_normdone:
++    ret
++sub_normalize endp
++
  dornd	proc	near
  		; round the number in the primary accumulator
  	mov	di,flprm
@@ -3716,7 +4063,36 @@ index a1b80bf..91a91bf 100644
  	mov	ax,word ptr -12[di]
  	mov	word ptr -12[di],0
  	cmp	byte ptr -10[di],80H
-@@ -1301,6 +1365,209 @@ rep	movs	byte ptr [di], byte ptr [si] ; restore floating state
+@@ -1152,8 +1379,10 @@ dornd	proc	near
+ 	jne	round_up
+ 	test	ax,ax
+ 	jnz	round_up
+-	or	byte ptr -9[di],1	;round up on even, down on odd
+-	ret
++    ; Exact halfway: retain an even low bit, otherwise carry upward.
++    test byte ptr -9[di],1
++    jnz round_up
++    jmp rndexit
+ round_up:
+ 	add	byte ptr -9[di],1
+ 	adc	word ptr -8[di],0
+@@ -1167,6 +1396,15 @@ round_up:
+ 	rcr	word ptr -8[di],1
+ 	rcr	word ptr -10[di],1
+ rndexit:
++    cmp word ptr -2[di],1
++    jne sub_rnddone
++    mov ax,-4[di]
++    or ax,-6[di]
++    or ax,-8[di]
++    or ax,-10[di]
++    jnz sub_rnddone
++    mov word ptr -2[di],0
++sub_rnddone:
+ 	ret
+ dornd	endp
+ ;
+@@ -1301,6 +1539,209 @@ rep	movs	byte ptr [di], byte ptr [si] ; restore floating state
  	
  ;
  ;
@@ -3956,7 +4332,7 @@ index a0949e0..4e2e6c3 100644
  	if (f > C0) {
  		znum = (znum = f-0.5) - 0.5; /* the assignment prevents const. eval */
 diff --git a/before/src/math/makefile b/after/src/math/makefile
-index 5fbe219..95fd6b3 100644
+index 5fbe219..ed89725 100644
 --- a/before/src/math/makefile
 +++ b/after/src/math/makefile
 @@ -1,23 +1,24 @@
@@ -3992,7 +4368,7 @@ index 5fbe219..95fd6b3 100644
  
  bld bldlc bldld bldl: $(OBJ)
  	@echo math done
-@@ -27,34 +28,42 @@ bld87 bld87lc bld87ld bld87l: $(OBJ87)
+@@ -27,34 +28,45 @@ bld87 bld87lc bld87ld bld87l: $(OBJ87)
  
  atof87.o: atof.asm
  	$(AS) -dMODEL=$(AMODEL) -dINLINE atof.asm -o $@
@@ -4045,12 +4421,15 @@ index 5fbe219..95fd6b3 100644
 +difftime87.o: difftime.c
 +	$(CC) +$(MODEL) -n +e difftime.c -o $@
 +	$(SQZ) $@
++
++# The mixed backend includes both implementations.
++fsubs87s.o: fsubs.asm fsubs87.asm
 diff --git a/after/src/math/strtod.c b/after/src/math/strtod.c
 new file mode 100644
-index 0000000..374bbc2
+index 0000000..365d499
 --- /dev/null
 +++ b/after/src/math/strtod.c
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,111 @@
 +#include <stdlib.h>
 +#include <ctype.h>
 +#include <errno.h>
@@ -4131,8 +4510,7 @@ index 0000000..374bbc2
 +               compare_limit(digits, n, "179769313486231570") > 0)) {
 +        errno = ERANGE;
 +        result.value = HUGE_VAL;
-+    } else if (magnitude < -308 || (magnitude == -308 &&
-+               compare_limit(digits, n, "222507385850720138") < 0)) {
++    } else if (magnitude < -324) {
 +        errno = ERANGE;
 +        result.value = 0.0;
 +    } else {
@@ -4155,9 +4533,8 @@ index 0000000..374bbc2
 +            errno = ERANGE;
 +            result.value = HUGE_VAL;
 +        } else if (!(result.word[3] & 0x7ff0)) {
-+            /* The software math runtime does not preserve subnormal results. */
++            /* Preserve representable subnormals while reporting underflow. */
 +            errno = ERANGE;
-+            result.value = 0.0;
 +        }
 +    }
 +    if (negative)
@@ -4165,7 +4542,7 @@ index 0000000..374bbc2
 +    return result.value;
 +}
 diff --git a/before/src/mch86/makefile b/after/src/mch86/makefile
-index f31da2d..3b28175 100644
+index f31da2d..1449dd6 100644
 --- a/before/src/mch86/makefile
 +++ b/after/src/mch86/makefile
 @@ -5,19 +5,20 @@ OBJ=csav.o farcall.o fcall.o index.o lsubs.o memccpy.o memchr.o memcmp.o\
@@ -4643,7 +5020,7 @@ index f3b6cc8..7581d41 100644
  	if (!inuse(ptr))
  		return -1;
 diff --git a/before/src/misc/makefile b/after/src/misc/makefile
-index 9d5d357..61da3e8 100644
+index 9d5d357..441956e 100644
 --- a/before/src/misc/makefile
 +++ b/after/src/misc/makefile
 @@ -1,19 +1,20 @@
@@ -5272,7 +5649,7 @@ index 1db3611..49b0a80 100644
  	return(tmp);
  }
 diff --git a/before/src/screen/makefile b/after/src/screen/makefile
-index deba9f1..eae1ed0 100644
+index deba9f1..a153aea 100644
 --- a/before/src/screen/makefile
 +++ b/after/src/screen/makefile
 @@ -4,24 +4,29 @@
@@ -5844,7 +6221,7 @@ index 0000000..1bcd7a2
 +#include <stdio.h>
 +int fsetpos(FILE *fp, const fpos_t *pos) { return fseek(fp, *pos, SEEK_SET); }
 diff --git a/before/src/stdio/makefile b/after/src/stdio/makefile
-index 48a68bf..611cbed 100644
+index 48a68bf..99570eb 100644
 --- a/before/src/stdio/makefile
 +++ b/after/src/stdio/makefile
 @@ -1,22 +1,36 @@

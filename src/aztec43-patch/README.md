@@ -111,8 +111,8 @@ The integer conversions share one range-checked parser. The old misspelled
 `stroul` declaration is a macro alias for `strtoul`. `strtod` accepts C89
 decimal syntax and uses the existing Aztec `atof` arithmetic after limiting
 the input to 18 significant digits and a bounded decimal exponent. Its
-rounding precision follows that engine. Subnormal results from the software
-math runtime return zero with ERANGE.
+rounding precision follows that engine. Representable subnormal results are preserved, with ERANGE reporting
+underflow; values below the rounding threshold become signed zero.
 
 The printf and vprintf families share the original format engine. Registering
 an exit callback pulls in the 32-slot atexit table. Programs using no callbacks
@@ -162,10 +162,30 @@ They share a binary64 classifier independent of the math engine. Floating
 expressions still follow the vintage compiler's promotion and arithmetic rules.
 
 Software binary64 fmod uses integer significand division.
-The integer algorithm handles subnormals and signed zero, but Aztec software
-floating-point loads/returns flush subnormals. Signed zero transport is
-preserved. These
-existing ABI limits also apply to fmod. Zero divisors and infinite
+The integer algorithm handles subnormals and signed zero. The software
+binary64 load/store and arithmetic paths now preserve subnormals, including
+function arguments/returns. Underflow shifts the significand with sticky
+guard bits instead of substituting the smallest normal value. Halfway
+rounding uses ties-to-even, and deeply underflowing products retain their
+sign when rounded to zero. `frexp` and `ldexp` share normalization helpers
+with software division and multiplication; their mixed-8087 software branches
+use the same code. Multiplication normalizes both significands and restores
+a saved subnormal secondary afterward, using 12 temporary stack bytes.
+This does not change binary32 subnormal handling or guarantee full IEEE
+exception/flag semantics or correctly rounded decimal parsing.
+
+`make -C src/aztecreg subnormal-check` runs 1,408 bit-pattern and API checks
+per software configuration, across six targets and both `soft` and `auto`
+math libraries (16,896 checks). It also link-checks six inline-8087 builds.
+The table uses independently computed binary64 boundary results; it checks
+both signs, the normal boundary, halfway rounding, non-power-of-two scaling,
+stored/reloaded values,
+`strtod`, formatting, `frexp`, `ldexp`, `fmod`, `sqrt` and `log`.
+The hardware path requires separate execution validation: PCE was previously
+shown to produce NaN in a raw 8087 subnormal multiplication without Aztec.
+No emulator change is included here.
+
+ Zero divisors and infinite
 numerators produce a quiet NaN and EDOM; NaNs propagate. The existing 8087
 implementation is unchanged. It also fixes realloc(NULL), preservation of the
 original allocation on failure, free(NULL), allocation-size overflow, the full

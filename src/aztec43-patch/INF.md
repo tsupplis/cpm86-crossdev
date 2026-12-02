@@ -52,7 +52,8 @@ for which x-x is nonzero. No regression assertions are disabled.
     make -C src/aztecreg inf-unordered-check
 
 This diagnostic intentionally fails until the compiler/comparison convention
-is addressed. Gradual underflow, complete special-value behavior in every
+is addressed. Binary64 gradual underflow is covered by `subnormal-check`.
+Binary32 gradual underflow, complete special-value behavior in every
 math function, compiler-folded constant expressions, and standard inf/nan text
 formatting remain outside the supported runtime behavior. The vintage formatter uses stars for
 infinity and question marks for NaN. The arithmetic probe uses volatile

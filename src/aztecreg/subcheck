@@ -1,0 +1,22 @@
+#!/bin/sh
+# Independent boundary vectors and API checks against the selected tool root.
+set -eu
+python3 - "$1" <<'PY'
+from pathlib import Path
+import shutil, subprocess, sys, tempfile
+bin=Path(sys.argv[1]); source=Path('subnorm.c').resolve()
+with tempfile.TemporaryDirectory(prefix='azsub.') as work:
+    shutil.copyfile(source,Path(work)/'subnorm.c')
+    for target,model,suffix in [('cpm86','small','cmd'),('dos1','small','com')]+[('dos2',m,'exe') for m in ('small','medium','compact','large')]:
+        for fp in ('soft','auto','8087'):
+            out='subnorm.'+suffix
+            subprocess.run([str(bin/'aztec43_acc'),'-emu='+str(bin/'emu2'),'-target='+target,'-mcmodel='+model,'-mfloat='+fp,'-o',out,'subnorm.c','-lm'],cwd=work,check=True,timeout=60)
+            if fp=='8087':
+                print(target,model,fp,'LINK PASS (execution requires hardware FPU)',flush=True)
+                continue
+            p=subprocess.run([str(bin/'emu2'),out],cwd=work,capture_output=True,timeout=30)
+            text=p.stdout.decode(errors='replace').replace('\r','')
+            print(target,model,fp,text.strip(),flush=True)
+            if p.returncode or 'SUBNORMAL PASS: 1408/1408 checks' not in text or 'FAIL' in text:
+                raise SystemExit('subnormal regression failed: '+p.stderr.decode(errors='replace'))
+PY

@@ -144,7 +144,8 @@ static int portable(void)
     errno = 0;
     CHECK(strtod("1e-999999999999", &end) == 0.0 && errno == ERANGE);
     errno = 0;
-    CHECK(strtod("4.9406564584124654e-324", &end) == 0.0 && errno == ERANGE);
+    x = strtod("4.9406564584124654e-324", &end);
+    CHECK(x > 0.0 && ldexp(x, 1074) == 1.0 && errno == ERANGE);
     errno = 0;
     CHECK(strtod("1.7976931348623159e308", &end) == HUGE_VAL && errno == ERANGE);
     errno = 0;
@@ -229,7 +230,7 @@ static int additions(void)
     a.w[0]=a.w[1]=a.w[2]=0; a.w[3]=0x8000;
     r.d=fmod(a.d,3.0); CHECK(r.w[0]==0 && r.w[1]==0 && r.w[2]==0 && (r.w[3]&0x7fff)==0);
     a.w[0]=3; a.w[3]=0; b=a; b.w[0]=2;
-    r.d=fmod(a.d,b.d); CHECK(r.d==0.0); /* Software FP transport flushes subnormals. */
+    r.d=fmod(a.d,b.d); CHECK(r.w[0]==1 && !r.w[1] && !r.w[2] && !r.w[3]);
     return 0;
 }
 

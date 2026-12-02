@@ -77,7 +77,7 @@ Legend: **Y** conforms; **P** partial (see notes); **N** missing; **E** Aztec ex
 | | `fread`, `fwrite`, `fseek`, `ftell`, `rewind`+, `fgetpos`+, `fsetpos`+ | Y | `fpos_t` is `long` |
 | | `feof`, `ferror`, `clearerr`, `perror` | Y | Macros except `perror` |
 | | `setvbuf` | N | Deferred: legacy output paths lack line-buffer semantics |
-| `stdlib.h` | `atoi`, `atol`, `atof`, `strtol`+, `strtoul`+, `strtod`+ | Y | `strtod` uses the Aztec `atof` engine: 18 significant digits; subnormal results return 0 with `ERANGE` |
+| `stdlib.h` | `atoi`, `atol`, `atof`, `strtol`+, `strtoul`+, `strtod`+ | Y | `strtod` uses the Aztec `atof` engine: 18 significant digits; representable subnormals are preserved with `ERANGE` |
 | | `rand`, `srand`, `qsort`, `bsearch`+, `abs`+, `div`+, `ldiv`+, `labs`+ | Y | `RAND_MAX` is 32767 |
 | | `malloc`, `calloc`, `realloc`, `free` | Y | Edge cases fixed (+) |
 | | `abort`, `exit`, `atexit`+ | Y | 32 `atexit` slots, run in reverse order |
@@ -125,7 +125,8 @@ External names are significant to 8 characters (`vsnprintf` links as `vsnprint`)
 | Infinity, NaN, signed zero through load, store, negate, `+ - * /` | Y |
 | `isinf`, `isnan`, `INFINITY` (binary64) | Y (E) |
 | Relational operators on NaN | N: Aztec `$dcmp` returns an ordered integer; use `isnan` |
-| Gradual underflow, exceptions, special values in every math function | N |
+| Software binary64 gradual underflow, including argument/return transport | Y; `subnormal-check` |
+| Binary32 gradual underflow, full exceptions, special values in every math function | N |
 | Compiler-folded constant expressions | N |
 | Standard text for infinity and NaN in `printf` | N |
 | 8087 hardware backend | Unchanged; assembles in all models, not executed under emu2 |
