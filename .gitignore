@@ -15,6 +15,7 @@ local/
 bin/emu2.built
 bin/emu2.alt
 bin/tnylpo
+bin/hexpat
 bin/tnylpo-convert
 bin/nasm
 bin/upx
