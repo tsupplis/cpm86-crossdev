@@ -140,6 +140,7 @@ No guarantees are made for any component. Use each at your own risk subject to t
 | PKLITE 1.50 + 2.01 | Freeware (conditions apply) | [1.50 LICENSE](https://github.com/johnsonjh/pkstuff/blob/master/LICENSES/LicenseRef-PKWARE-PKLITE1-Shareware.txt) + [2.01 LICENSE](https://github.com/johnsonjh/pkstuff/blob/master/LICENSES/LicenseRef-PKWARE-PKLITE2-Shareware.txt) |
 | NASM | BSD‑2‑Clause | [nasm.us](https://www.nasm.us) |
 | hexcom.c (Jeffrey H. Johnson) | MIT‑0 | [source](https://github.com/johnsonjh/tpzasm/blob/master/src/hexcom.c) |
+| hexpat.c (John Elliott) | GPL | [source](http://www.cpm.z80.de/source.html) |
 | ansi2kr (Masaki Oba) | BSD‑2‑Clause | [nabeta.tk](http://www.nabeta.tk) |
 | ARC86 (SEA) | GPL v2 | [cpm86‑ports](https://github.com/tsupplis/cpm86-ports)  |
 | LU86 (from Stephen C. Hemminger's lar; CP/M‑86 port by Bill Bolton, with fixes from the lar ports by T. Bonfield, R. McVay and P.H. Mack) | Public domain / Abandonware | [cpm86‑ports](https://github.com/tsupplis/cpm86-ports) (`lbr`) |
@@ -198,6 +199,7 @@ All the tools are wrapped in the bin directory for direct usage:
 | Linkers / Librarians      | exe2cmd       | (native)         | EXE to CMD converter (native)                          |
 | Linkers / Librarians      | h862bin       | (native)         | H86 to COM/Binary converter                         |
 | Linkers / Librarians      | hexcom        | (native)         | HEX to COM converter                                 |
+| Linkers / Librarians      | hexpat        | (native)         | HEX patcher                                 |
 | Linkers / Librarians      | pcdev_cmdmod | ‑                | Alias to cmdmod                             |
 | Linkers / Librarians      | pcdev_h862bin | ‑                | Alias to h862bin                             |
 | Linkers / Librarians      | pcdev_bin2cmd | ‑                | Alias to bin2cmd                             |
