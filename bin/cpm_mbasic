@@ -1,4 +1,4 @@
 #!/bin/sh
 prog=mbasic80.com
-tnylpo=`dirname $0`/tnylpo
-exec "$tnylpo" "`dirname $0`/../share/cpm/$prog" "$@"
+tnylpo=$(dirname "$0")/tnylpo
+exec "$tnylpo" "$(dirname "$0")/../share/cpm/$prog" "$@"

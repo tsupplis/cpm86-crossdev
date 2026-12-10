@@ -42,12 +42,12 @@ kernels and injected disk-full errors have not been tested.
 ## DOS 1.1 kernel regression under PCE
 
 ```
-make -C src/aztecreg truncate-pce-check
+make -C src/aztecreg truncate-pce-check DOS11_SOURCE="$dos_fixture_dir"
 ```
 
-Requires PCE, mtools, Python 3, and the user's `~/Projects/DOS/pcdos11-hacking`
-checkout. Override `DOS11_SOURCE` to use another checkout location and `PCE`
-to select an emulator executable. This target copies `pcdos_base.img`, uses
+Requires PCE, mtools and Python 3. Set `dos_fixture_dir` to the directory
+containing `pcdos_base.img`, `pcdos.cfg`, `rom/` and `pce/pceexit.com`.
+Use `PCE` to select an emulator executable. This target copies `pcdos_base.img`, uses
 its DOS kernel and the checkout's ROM/configuration, and boots a temporary
 AUTOEXEC that runs the test and PCEEXIT. The test writes `RESULT.TXT` through
 DOS; the host reads it after shutdown and requires zero failures. PCE's guest

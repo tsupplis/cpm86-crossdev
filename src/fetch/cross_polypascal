@@ -11,6 +11,7 @@ if [ ! -f "$root/share/polypascpm/.finished" ]; then
 
     mkdir -p "$root/archive"
     if [ ! -d "$root/archive/polypascal" ]; then
+        require_network "polypascal"
         git clone --depth=1 "https://github.com/johnsonjh/PolyPascal.git" \
             "$root/archive/polypascal"
         rm -rf "$root/archive/polypascal/.git"
@@ -30,11 +31,11 @@ if [ ! -f "$root/share/polypascpm/.finished" ]; then
         printf '%s\n' "PPBS.CMD" "1BXYES" > ppbs.script && \
         printf '%s\n' "PP87.CMD" "1BXYES" > pp87.script && \
         printf 'INF: %s\n' "Configuring PolyPascal CP/M-86 PPAS ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s ppas.script INSTALL.CMD && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s ppas.script INSTALL.CMD && \
         printf 'INF: %s\n' "Configuring PolyPascal CP/M-86 PPBS ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s ppbs.script INSTALL.CMD && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s ppbs.script INSTALL.CMD && \
         printf 'INF: %s\n' "Configuring PolyPascal CP/M-86 PP87 ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s pp87.script INSTALL.CMD && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s pp87.script INSTALL.CMD && \
         rm -f ./pp*.script
     )
 
@@ -62,6 +63,7 @@ if [ ! -f "$root/share/polypasdos/.finished" ]; then
 
     mkdir -p "$root/archive"
     if [ ! -d "$root/archive/polypascal" ]; then
+        require_network "polypascal"
         git clone --depth=1 "https://github.com/johnsonjh/PolyPascal.git" \
             "$root/archive/polypascal"
         rm -rf "$root/archive/polypascal/.git"
@@ -80,11 +82,11 @@ if [ ! -f "$root/share/polypasdos/.finished" ]; then
         printf '%s\n' "PPBS.COM" "1A24CD:\\PPAS.HLP" "DD:\\PPAS.ERM" "XXXYES" > ppbs.script && \
         printf '%s\n' "PP87.COM" "1A24CD:\\PPAS.HLP" "DD:\\PPAS.ERM" "XXXYES" > pp87.script && \
         printf 'INF: %s\n' "Configuring PolyPascal DOS PPAS ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s ppas.script INSTALL.COM && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s ppas.script INSTALL.COM && \
         printf 'INF: %s\n' "Configuring PolyPascal DOS PPBS ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s ppbs.script INSTALL.COM && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s ppbs.script INSTALL.COM && \
         printf 'INF: %s\n' "Configuring PolyPascal DOS PP87 ..." && \
-        screen -Dm emu2 -i 50 -d 10 -s pp87.script INSTALL.COM && \
+        screen -Dm "$root/bin/emu2" -i 50 -d 10 -s pp87.script INSTALL.COM && \
         rm -f ./pp*.script
     )
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-bindir="`dirname $0`"
+bindir="$(dirname "$0")"
 share="$bindir/../share/drc86cpm"
 emu2="$bindir/emu2"
 EMU2_CPM_APPEND="D:"

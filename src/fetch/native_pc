@@ -5,6 +5,7 @@ set -e
 echo INF: Checking pc ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/pc" ];then
+    require_network "pc"
     git clone "https://gitlab.com/johnsonjh/pc" "$root/archive/pc" || \
     git clone "https://github.com/johnsonjh/pc" "$root/archive/pc"
     rm -rf "$root/archive/pc/.git"

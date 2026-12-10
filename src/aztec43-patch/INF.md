@@ -7,10 +7,9 @@ The acceptance target is the complete cpm86-ports/expr regression, including
 its infinity tests. Run from the crossdev repository:
 
     make -C src/aztecreg inf-check
-    make -C src/aztecreg expr-inf-check
+    make -C src/aztecreg expr-inf-check EXPR_SOURCE="$expr_dir"
 
-The second target defaults to the sibling cpm86-ports/expr directory. Override
-it with `EXPR_SOURCE=/absolute/path/to/expr`. Both targets compile test sources in a temporary directory and link the
+For the optional second target, set `expr_dir` to the expr source directory. Both targets compile test sources in a temporary directory and link the
 installed libraries directly. The expr target defines REQUIRE_INFINITY and rejects
 skipped infinity tests, as well as running the examples and arithmetic probe
 from expr's normal make test target.

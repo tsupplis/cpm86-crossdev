@@ -5,15 +5,26 @@ set -e
 echo INF: Checking NASM ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/nasm" ];then
-    devurl="https://nasm.us/pub/nasm/snapshots/"
-    cururl="$(curl -s "${devurl:?}" |
-        sed -n 's/.*href="\([^"]*\)".*/\1/p' | tr -cd '0-9\n' |
-        sort -nr | head -1)"
-    curfil="$(curl -s "${devurl:?}${cururl:?}/" |
-        sed -n "s/.*href=\"\(nasm-[^\"]*${cururl}\.tar\.gz\)\".*/\1/p" |
-        sort -nr | head -1)"
+    if [ "${ARCHIVE_FIRST:-0}" = 1 ]; then
+        # Older caches have the snapshot tarball but no version manifest.
+        set -- "$archive_dir"/nasm-*.tar.gz
+        if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "ERR: offline NASM build needs archive/nasm or exactly one nasm-*.tar.gz" >&2
+            exit 1
+        fi
+        ARCHIVED_FILE=$1
+        curfil=${1##*/}
+    else
+        devurl="https://nasm.us/pub/nasm/snapshots/"
+        cururl="$(curl -s "${devurl:?}" |
+            sed -n 's/.*href="\([^"]*\)".*/\1/p' | tr -cd '0-9\n' |
+            sort -nr | head -1)"
+        curfil="$(curl -s "${devurl:?}${cururl:?}/" |
+            sed -n "s/.*href=\"\(nasm-[^\"]*${cururl}\.tar\.gz\)\".*/\1/p" |
+            sort -nr | head -1)"
+        fetch_get "https://nasm.us/pub/nasm/snapshots/${cururl:?}/${curfil:?}"
+    fi
     curdir=${curfil%.tar.gz}
-    fetch_get "https://nasm.us/pub/nasm/snapshots/${cururl:?}/${curfil:?}"
     "$(command -v gtar 2> /dev/null || printf '%s\n' tar)" zxf "$ARCHIVED_FILE" -C "$root/archive"
     mv -f "$root/archive/${curdir:?}" "$root/archive/nasm"
 fi

@@ -455,12 +455,13 @@ This keeps the build environment reproducible even if an upstream disappears:
 
 - If a download fails, `fetch_tools` falls back to the cached copy in `archive/`.
 - Set `ARCHIVE_FIRST=1` to rebuild entirely from `archive/` without touching the
-  network (e.g. offline, or to pin exact versions):
+  network. Missing required inputs stop the build and are named in the fetch log.
+  This includes the cached source trees used by Git-based fetchers:
   ```sh
   env ARCHIVE_FIRST=1 ./fetch_tools
   ```
-- `clear_tools` will **not** remove the `archive/`, so a cleared tree can always
-  be rebuilt from the local cache.
+- `clear_tools` preserves the cache. Use `fetch_tools` for an offline rebuild.
+  `refresh_tools` deletes the cache and requires an online build.
 
 ### Cleaning up the build
 

@@ -1,2 +1,2 @@
 #!/bin/sh
-exec "`dirname $0`/exe2cmd" "$@"
+exec "$(dirname "$0")/exe2cmd" "$@"

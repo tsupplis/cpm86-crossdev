@@ -5,6 +5,7 @@ set -e
 echo INF: Checking cmdtools ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/cmdtools" ]; then
+    require_network "cmdtools"
     git clone "https://github.com/tsupplis/cpm86-cmdtools" "$root/archive/cmdtools"
     rm -rf "$root/archive/cmdtools/.git"
 fi

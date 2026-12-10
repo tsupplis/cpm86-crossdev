@@ -5,6 +5,7 @@ set -e
 echo INF: Checking mlbr ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/mlbr" ];then
+    require_network "mlbr"
     git clone "https://github.com/ogdenpm/mlbr" "$root/archive/mlbr"
     rm -rf "$root/archive/mlbr/.git"
     mv -f "$root/archive/mlbr/mlbr/mlbr.h" "$root/archive/mlbr/mlbr/mlbr.h.org"

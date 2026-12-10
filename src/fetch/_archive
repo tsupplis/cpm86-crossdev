@@ -1,10 +1,16 @@
 #!/bin/sh
 # download-cache helper, sourced by fetch_tools
 
-# Set ARCHIVE_FIRST=1 and if archive/NAME is cached, just use it,
-# for no network / offline rebuilds; otherwise we try to download.
-
+# All fetchers share this offline boundary, including Git source trees.
+# Call before remote discovery or cloning when the local input is absent.
 archive_dir="$root/archive"
+
+require_network() {
+    if [ "${ARCHIVE_FIRST:-0}" = 1 ]; then
+        echo "ERR: offline build requires $1 in archive/" >&2
+        return 1
+    fi
+}
 
 fetch_get() {
     url="$1"
@@ -12,10 +18,12 @@ fetch_get() {
     ARCHIVED_FILE="$archive_dir/$name"
     mkdir -p "$archive_dir"
 
-    if [ -n "$ARCHIVE_FIRST" ] && [ -f "$ARCHIVED_FILE" ]; then
+    if [ "${ARCHIVE_FIRST:-0}" = 1 ] && [ -f "$ARCHIVED_FILE" ]; then
         echo "INF: archive: using cached $name (ARCHIVE_FIRST)"
         return 0
     fi
+
+    require_network "$name" || return 1
 
     echo "INF: archive: downloading $name ..."
     if wget -U "Mozilla/5.0" -O "$ARCHIVED_FILE.part" "$url"; then

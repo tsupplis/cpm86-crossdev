@@ -1,6 +1,6 @@
 #!/bin/sh
-share="`dirname $0`/../share/m2cbcpm"
-emu2=`dirname $0`/emu2
+share="$(dirname "$0")/../share/m2cbcpm"
+emu2=$(dirname "$0")/emu2
 EMU2_CPM_APPEND="D:"
 export EMU2_CPM_APPEND
 EMU2_DRIVE_D="$share"

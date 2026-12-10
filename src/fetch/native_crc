@@ -5,6 +5,7 @@ set -e
 echo INF: Checking crc ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/crc" ];then
+    require_network "crc"
     git clone "https://gitlab.com/dps8m/crc.git" "$root/archive/crc" || \
     git clone "https://github.com/johnsonjh/pcdos-crc" "$root/archive/crc"
     rm -rf "$root/archive/crc/.git"

@@ -5,6 +5,7 @@ set -e
 echo INF: Building Ports for CP/M-86 ...
 mkdir -p "$root/archive"
 if [ ! -d "$root/archive/cpm86-ports" ]; then
+    require_network "cpm86-ports"
     git clone "https://github.com/tsupplis/cpm86-ports.git" "$root/archive/cpm86-ports"
     rm -rf "$root/archive/cpm86-ports/.git"
 fi

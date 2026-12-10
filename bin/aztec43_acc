@@ -5,4 +5,4 @@ driver=$toolroot/bin/acc
 if [ "$#" -eq 1 ] && { [ "$1" = "-help" ] || [ "$1" = "-version" ]; }; then
     exec "$driver" "$@"
 fi
-exec "$driver" -toolroot="$toolroot" "$@"
+exec "$driver" -toolroot="$toolroot" -emu="$script_dir/emu2" "$@"

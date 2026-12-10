@@ -271,9 +271,9 @@ The tool is a single DOS executable with no special environment needs.
 
 ```sh
 #!/bin/sh
-prog=`basename $0 | sed -e 's/<prefix>_//g'`.exe   # or .com
-emu2=`dirname $0`/emu2
-EMU2_DRIVE_D="`dirname $0`/../share/<share-subdir>"
+prog=$(basename "$0" | sed -e 's/<prefix>_//g').exe   # or .com
+emu2=$(dirname "$0")/emu2
+EMU2_DRIVE_D="$(dirname "$0")/../share/<share-subdir>"
 export EMU2_DRIVE_D
 EMU2_PROGNAME="D:\\$prog"
 export EMU2_PROGNAME
@@ -301,9 +301,9 @@ directory (`CCTEMP`).
 
 ```sh
 #!/bin/sh
-prog=`basename $0 | sed -e 's/aztec43_//g'`.exe
-emu2=`dirname $0`/emu2
-EMU2_DRIVE_D="`dirname $0`/../share/aztec43"
+prog=$(basename "$0" | sed -e 's/aztec43_//g').exe
+emu2=$(dirname "$0")/emu2
+EMU2_DRIVE_D="$(dirname "$0")/../share/aztec43"
 export EMU2_DRIVE_D
 if [ -z "$TMPDIR" ]; then
     TMPDIR="/tmp/emu2-`id -u`"
@@ -330,8 +330,8 @@ that emu2 appends the drive to the CP/M PATH rather than the DOS PATH.
 ```sh
 #!/bin/sh
 prog=<name>.cmd
-share="`dirname $0`/../share/<share-subdir>"
-emu2=`dirname $0`/emu2
+share="$(dirname "$0")/../share/<share-subdir>"
+emu2=$(dirname "$0")/emu2
 EMU2_CPM_APPEND="D:"
 export EMU2_CPM_APPEND
 EMU2_DRIVE_D="$share"
@@ -360,9 +360,9 @@ emulator image (itself run under `emu2`).
 ```sh
 #!/bin/sh
 prog=<name>
-share="`dirname $0`/../share/<share-subdir>"
-emu2=`dirname $0`/emu2
-emudir="`dirname $0`/../share/emu"
+share="$(dirname "$0")/../share/<share-subdir>"
+emu2=$(dirname "$0")/emu2
+emudir="$(dirname "$0")/../share/emu"
 EMU2_APPEND="D:"
 export EMU2_APPEND
 EMU2_DRIVE_D="$share"
@@ -389,9 +389,9 @@ Used for the handful of CP/M-80 tools (`asm86.com`, `gencmd.com`).
 
 ```sh
 #!/bin/sh
-prog=`basename $0 | sed -e 's/cpm_//g'`.com
-tnylpo=`dirname $0`/tnylpo
-exec "$tnylpo" "`dirname $0`/../share/cpm/$prog" "$@"
+prog=$(basename "$0" | sed -e 's/cpm_//g').com
+tnylpo=$(dirname "$0")/tnylpo
+exec "$tnylpo" "$(dirname "$0")/../share/cpm/$prog" "$@"
 ```
 
 Example: [`bin/cpm_asm86`](bin/cpm_asm86).
@@ -409,8 +409,8 @@ caller should not have to manage, with intermediate files cleaned up via `trap`.
 
 ```sh
 #!/bin/sh
-share="`dirname $0`/../share/<share-subdir>"
-emu2=`dirname $0`/emu2
+share="$(dirname "$0")/../share/<share-subdir>"
+emu2=$(dirname "$0")/emu2
 EMU2_APPEND="D:\\"
 export EMU2_APPEND
 EMU2_DRIVE_D="$share"

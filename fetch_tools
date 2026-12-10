@@ -1,7 +1,6 @@
 #!/bin/sh
-root=`dirname $0`
-cd "$root"
-root=`pwd`
+CDPATH= cd -- "$(dirname "$0")" || exit 1
+root=$(pwd -P) || exit 1
 
 # ── Check prereqs ─────────────────────────────────────────────────────────────
 
@@ -206,7 +205,7 @@ run_fetcher() {
     printf 'INF: [%s] starting ...\n' "$_name"
     printf '\n=== %s ===\n' "$_name" >> "$fetch_log"
     if env -i PATCH="${PATCH:-patch}" MAKE="${MAKE:-make}" HOME="${HOME:?}" \
-              PATH="${PATH:?}" root="${root:?}" CC="${CC:-cc}" CXX="${CXX:-c++}" \
+              ARCHIVE_FIRST="${ARCHIVE_FIRST:-0}" PATH="$root/bin:${PATH:?}" root="${root:?}" CC="${CC:-cc}" CXX="${CXX:-c++}" \
         sh -c '. "$root/src/fetch/_archive"; cd "$root"; . "$root/src/fetch/'"$_name"'"' \
         >> "$fetch_log" 2>&1 </dev/null; then
         printf 'INF: [%s] ok\n' "$_name"
@@ -237,6 +236,7 @@ unprotect
 
 # ── Fetchers ──────────────────────────────────────────────────────────────────
 run_fetcher native_emu2
+run_fetcher native_nasm
 run_fetcher native_upx
 run_fetcher native_tnylpo
 run_fetcher cross_aztec34
@@ -258,7 +258,6 @@ run_fetcher cross_tdlbasic
 run_fetcher native_pc
 run_fetcher native_crc
 run_fetcher native_mzchecksum
-run_fetcher native_nasm
 run_fetcher native_mlbr
 run_fetcher cross_lzexe
 run_fetcher cross_pklite

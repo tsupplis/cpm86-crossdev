@@ -2,7 +2,13 @@
 # Build an external expr checkout against the installed runtime, in /tmp.
 set -eu
 bin=$1
-expr=$2
+expr=${2:?set EXPR_SOURCE to the fixture directory}
+for input in tinyexpr.c tinyexpr.h smoke.c expl.c expl2.c expl3.c reg.c; do
+    if [ ! -f "$expr/$input" ]; then
+        echo "ERR: EXPR_SOURCE is missing $input" >&2
+        exit 1
+    fi
+done
 work=$(mktemp -d "${TMPDIR:-/tmp}/azexprinf.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 cp "$expr"/*.c "$expr"/*.h "$work/"

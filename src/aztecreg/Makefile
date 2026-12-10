@@ -76,12 +76,10 @@ inf-check:
 inf-unordered-check:
 	sh infcheck "$(BIN)" --unordered
 
-EXPR_SOURCE ?= $(abspath ../../../cpm86-ports/expr)
 .PHONY: expr-inf-check
 expr-inf-check:
 	sh exprinfcheck "$(BIN)" "$(EXPR_SOURCE)"
 
-DOS11_SOURCE ?= $(HOME)/Projects/DOS/pcdos11-hacking
 .PHONY: truncate-pce-check
 truncate-pce-check:
 	sh truncatepcecheck "$(BIN)" "$(DOS11_SOURCE)"

@@ -1,7 +1,7 @@
 #!/bin/sh
 prog=pp87.com
-share="`dirname $0`/../share/polypasdos"
-emu2=`dirname $0`/emu2
+share="$(dirname "$0")/../share/polypasdos"
+emu2=$(dirname "$0")/emu2
 EMU2_DRIVE_D="$share"
 export EMU2_DRIVE_D
 EMU2_PROGNAME="D:\\$prog"

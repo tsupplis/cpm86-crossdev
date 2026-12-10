@@ -1,2 +1,2 @@
 #!/bin/sh
-exec "`dirname $0`/h862bin" "$@"
+exec "$(dirname "$0")/h862bin" "$@"

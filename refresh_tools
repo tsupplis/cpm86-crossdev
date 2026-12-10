@@ -1,6 +1,10 @@
 #!/bin/sh
-root=`dirname $0`
-cd "$root"
-"$root/clear_tools"
-rm -rf "$root/archive"
-"$root/fetch_tools"
+set -e
+CDPATH= cd -- "$(dirname "$0")"
+if [ "${ARCHIVE_FIRST:-0}" = 1 ]; then
+    echo "ERR: refresh removes the offline cache; use fetch_tools for an offline build" >&2
+    exit 1
+fi
+./clear_tools
+rm -rf ./archive
+exec ./fetch_tools

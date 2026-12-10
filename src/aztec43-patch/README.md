@@ -222,8 +222,8 @@ floating-point backend is covered by building the runtime libraries.
 [Infinity support](INF.md) and [DOS file resizing](TRUNCATE.md) are included
 in the single runtime patch. Tests link installed libraries directly:
 
-    make -C src/aztecreg clean check dos-check expr-inf-check
-    make -C src/aztecreg truncate-pce-check
+    make -C src/aztecreg clean check dos-check expr-inf-check EXPR_SOURCE="$expr_dir"
+    make -C src/aztecreg truncate-pce-check DOS11_SOURCE="$dos_fixture_dir"
 
 The normal regression suite uses its own test sources and the installed
 tools, headers, and libraries. It does not require the toolchain sources or

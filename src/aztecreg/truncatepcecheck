@@ -2,7 +2,13 @@
 # Boot a private copy of the user's DOS 1.1 disk; preserve originals.
 set -eu
 bin=$1
-dosroot=$2
+dosroot=${2:?set DOS11_SOURCE to the fixture directory}
+for input in pcdos_base.img pce/pceexit.com pcdos.cfg rom; do
+    if [ ! -e "$dosroot/$input" ]; then
+        echo "ERR: DOS11_SOURCE is missing $input" >&2
+        exit 1
+    fi
+done
 source=$(pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/aztruncpce.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM

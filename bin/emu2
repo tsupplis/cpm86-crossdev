@@ -1,7 +1,2 @@
 #!/bin/sh
-if [ -x "$0.alt" ];then
-    emu="$0.alt"
-else
-    emu="$0.built"
-fi
-exec "$emu" "$@"
+exec "$0.built" "$@"
