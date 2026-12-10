@@ -137,7 +137,9 @@ find_command \
     "git" \
     "gzip" \
     "${PATCH:-patch}" \
+    "python3" \
     "screen" \
+    "shasum" \
     "tar" \
     "unzip" \
     "wget" \

@@ -24,6 +24,8 @@ RUN apk update && \
           ncurses \
           ncurses-dev \
           patch \
+          perl-utils \
+          python3 \
           screen \
           shadow \
           sudo \

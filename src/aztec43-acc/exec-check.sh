@@ -3,7 +3,7 @@ set -eu
 root=$1
 acc=$2
 emu=$3
-examples=$4
+fixtures=$4
 azdefs=$5
 work=$(mktemp -d "${TMPDIR:-/tmp}/acc-exec.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -312,8 +312,8 @@ rm -rf "$saved"
 assert_clean
 
 mkdir migrated-examples
-cp "$examples/helloazc.c" "$examples/helloaza.c" "$examples/helloaz7.c" \
-    "$examples/mathazc.c" migrated-examples/
+cp "$fixtures/helloazc.c" "$fixtures/helloaza.c" "$fixtures/helloaz7.c" \
+    "$fixtures/mathazc.c" migrated-examples/
 (
     cd migrated-examples
     run_acc -target=cpm86 helloazc.c -o helloazc.cmd
@@ -342,7 +342,7 @@ cp "$examples/helloazc.c" "$examples/helloaza.c" "$examples/helloaz7.c" \
 )
 
 mkdir overlays
-cp "$examples/ovrmain.c" "$examples/ovrfunc1.c" "$examples/ovrfunc2.c" overlays/
+cp "$fixtures/ovrmain.c" "$fixtures/ovrfunc1.c" "$fixtures/ovrfunc2.c" overlays/
 (
     cd overlays
     run_acc -target=cpm86 -c ovrmain.c

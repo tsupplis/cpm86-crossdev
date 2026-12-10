@@ -3,7 +3,7 @@ set -eu
 acc=$1
 emu=$2
 root=$3
-examples=$4
+fixtures=$4
 work=$(mktemp -d "${TMPDIR:-/tmp}/acc-dos-check.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
@@ -69,7 +69,7 @@ cmp hello.exe preserved.exe
 grep -q 'backend failed' failure.log
 
 mkdir overlays
-cp "$examples/ovrmain.c" "$examples/ovrfunc1.c" "$examples/ovrfunc2.c" overlays/
+cp "$fixtures/ovrmain.c" "$fixtures/ovrfunc1.c" "$fixtures/ovrfunc2.c" overlays/
 (
     cd overlays
     export EMU2_CWD='C:\overlays'

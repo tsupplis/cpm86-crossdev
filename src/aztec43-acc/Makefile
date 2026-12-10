@@ -30,7 +30,8 @@ ACC_DOS_BUILD = ./acc -toolroot=$(ROOT) -emu=$(EMU) -target=dos2
 # default 35272, -Ospeed 36104).
 DOS_CFLAGS = -DACC_DOS -Osize
 
-EXAMPLES = $(abspath ../../examples)
+# Driver regression inputs are owned by this build unit.
+FIXTURES = $(CURDIR)/tests/fixtures
 # The fetcher installs with INSTALL_ROOT=<tool root>.
 INSTALL_ROOT = $(ROOT)
 INSTALL_BIN = $(INSTALL_ROOT)/bin
@@ -129,11 +130,11 @@ check-dos: acc.exe
 	EMU2_DRIVE_D="$(ROOT)" sh $(SHFLAGS) check.sh 'D:\' "$(EMU)" "$(CURDIR)/acc.exe"
 
 check-exec: acc
-	sh $(SHFLAGS) exec-check.sh "$(ROOT)" "$(CURDIR)/acc" "$(EMU)" "$(EXAMPLES)" \
+	sh $(SHFLAGS) exec-check.sh "$(ROOT)" "$(CURDIR)/acc" "$(EMU)" "$(FIXTURES)" \
 		"$(CURDIR)/include/azdefs.h"
 
 check-exec-dos: acc.exe
-	sh $(SHFLAGS) exec-dos-check.sh "$(CURDIR)/acc.exe" "$(EMU)" "$(ROOT)" "$(EXAMPLES)"
+	sh $(SHFLAGS) exec-dos-check.sh "$(CURDIR)/acc.exe" "$(EMU)" "$(ROOT)" "$(FIXTURES)"
 
 clean:
 	rm -rf obj
