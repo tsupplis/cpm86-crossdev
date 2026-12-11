@@ -180,8 +180,8 @@ int profile_cmd_flags(target_t target, float_backend_t floating)
     if (target != TARGET_CPM86)
         return 0;
     if (floating == FLOAT_8087)
-        return 0x60;
-    return floating == FLOAT_AUTO ? 0x20 : 0;
+        return 0x20;
+    return floating == FLOAT_AUTO ? 0x40 : 0;
 }
 
 /* Header flags implied by linking math library NAME explicitly. */
@@ -190,8 +190,8 @@ int profile_library_cmd_flags(target_t target, const char *name)
     if (target != TARGET_CPM86)
         return 0;
     if (path_equal(name, "m87"))
-        return 0x60;
-    return path_equal(name, "m87s") ? 0x20 : 0;
+        return 0x20;
+    return path_equal(name, "m87s") ? 0x40 : 0;
 }
 
 /* Compared as DOS file names: -lC86 and -lc86 name the same library. */
