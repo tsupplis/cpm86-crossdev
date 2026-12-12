@@ -14,7 +14,7 @@ if [ ! -f "$root/share/cpm86/arc86.cmd" ]; then
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp -RL "$root/archive/cpm86-ports/*/arc"/* "$tmp/"
+    cp -RL "$root/archive/cpm86-ports/system/arc"/* "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all
     mkdir -p "$root/share/cpm/"
     cp "$tmp/arc86.cmd" "$root/share/cpm/"
@@ -26,7 +26,7 @@ if [ ! -f "$root/share/drf77cpm/ratfor.cmd" ]; then
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp "$root/archive/cpm86-ports/*/ratfor"/* "$tmp/"
+    cp "$root/archive/cpm86-ports/devel/ratfor"/* "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all
     mkdir -p "$root/share/drf77cpm/"
     cp "$tmp/ratfor.cmd" "$root/share/drf77cpm/"
@@ -38,7 +38,7 @@ if [ ! -f "$root/share/cpm/lu86.cmd" ]; then
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp "$root/archive/cpm86-ports/*/lbr"/* "$tmp/"
+    cp "$root/archive/cpm86-ports/system/lbr"/* "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all
     mkdir -p "$root/share/cpm"
     cp "$tmp/lu86.cmd" "$root/share/cpm/"
@@ -50,7 +50,7 @@ if [ ! -f "$root/share/cpm/sq.cmd" ] ||  [ ! -f "$root/share/cpm/usq.cmd" ]; the
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp "$root/archive/cpm86-ports/*/xsq"/* "$tmp/"
+    cp "$root/archive/cpm86-ports/system/xsq"/* "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all
     mkdir -p "$root/share/cpm"
     cp "$tmp/sq.cmd" "$tmp/usq.cmd" "$root/share/cpm/"
@@ -62,19 +62,20 @@ if [ ! -f "$root/share/xlisp/xlisp.cmd" ]; then
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp "$root/archive/cpm86-ports/*/xlisp"/* "$tmp/"
+    cp "$root/archive/cpm86-ports/devel/xlisp"/* "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all
     mkdir -p "$root/share/xlisp"
     cp "$tmp/xlisp.cmd" "$tmp"/*.lsp "$root/share/xlisp/"
     rm -rf "$tmp"
     trap - EXIT
 fi
-if [ ! -f "$root/share/drc86cpm/*/ansi2kr.cmd" ] && [ ! -f "$root/bin/ansi2kr" ]; then
+if [ ! -f "$root/share/drc86cpm/ansi2kr.cmd" ] && [ ! -f "$root/bin/ansi2kr" ]; then
     tmp="$root/archive/temp-ansi2kr"
     rm -rf "$tmp"
     mkdir -p "$tmp"
     trap 'rm -rf "$tmp"' EXIT
-    cp "$root/archive/cpm86-ports/ansi2kr"/*.c "$root/archive/cpm86-ports/ansi2kr"/Makefile "$tmp/"
+    cp "$root/archive/cpm86-ports/devel/ansi2kr"/*.c \
+        "$root/archive/cpm86-ports/devel/ansi2kr"/Makefile "$tmp/"
     PATH="$root/bin:$PATH" "${MAKE:-make}" -C "$tmp" all 
     mkdir -p "$root/share/drc86cpm"
     cp "$tmp/ansi2kr.cmd" "$root/share/drc86cpm/"
