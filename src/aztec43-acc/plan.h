@@ -29,6 +29,7 @@ typedef struct command {
     char *response_file;        /* guest path of that file, or 0 */
     char *product;              /* guest path the tool must create */
     char *source;               /* user-facing input, for diagnostics */
+    int is_cmd;                 /* validate the linked CP/M-86 command */
     int header_flags;           /* CP/M-86 header bits to set in the product */
     char *align_product;        /* guest path of the .rsm to align after the
                                    tool ends (owned), or 0 */

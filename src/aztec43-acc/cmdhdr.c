@@ -1,5 +1,5 @@
 /*
- * Header flags of a CP/M-86 command file.  See cmdhdr.h.
+ * CP/M-86 command header checks and flags.  See cmdhdr.h.
  */
 #include "acc.h"
 #include "cmdhdr.h"
@@ -14,24 +14,46 @@
 /* Byte 7Fh of the 128-byte header holds the flags (not in CP/M-86 1.x). */
 #define FLAGS_OFFSET 0x7FL
 
-/* The first byte of a CMD file is the type of its first group: 1 to 9. */
+#define GROUP_SIZE 9
+#define DATA_GROUP 2
+#define SEGMENT_PARAGRAPHS 0x1000U
+
+static unsigned int get_word(const unsigned char *p)
+{
+    return (unsigned int)p[0] | ((unsigned int)p[1] << 8);
+}
+
 int cmdhdr_set_flags(const char *path, int flags)
 {
     FILE *stream;
-    int first;
-    int current;
+    unsigned char header[128];
+    const unsigned char *group;
+    int i;
 
     stream = fopen(path, UPDATE_MODE);
     if (stream == 0)
         return fail("cannot open command file", path);
-    first = fgetc(stream);
-    if (first < 1 || first > 9 || fseek(stream, FLAGS_OFFSET, 0) != 0 ||
-        (current = fgetc(stream)) == EOF) {
+    if (fread(header, 1, sizeof(header), stream) != sizeof(header) ||
+        header[0] < 1 || header[0] > 9) {
         fclose(stream);
         return fail("not a CP/M-86 command file", path);
     }
-    if (fseek(stream, FLAGS_OFFSET, 0) != 0 ||
-        fputc(current | flags, stream) == EOF) {
+    /* Check LEN, MIN and MAX in paragraphs.  Converting to bytes would
+     * wrap on the DOS host, and ln can exceed one segment even by default. */
+    for (i = 0; i < 8; ++i) {
+        group = header + i * GROUP_SIZE;
+        if (group[0] == 0)
+            break;
+        if (group[0] == DATA_GROUP &&
+            (get_word(group + 1) > SEGMENT_PARAGRAPHS ||
+             get_word(group + 5) > SEGMENT_PARAGRAPHS ||
+             get_word(group + 7) > SEGMENT_PARAGRAPHS)) {
+            fclose(stream);
+            return fail("CMD DATA exceeds 64 KiB", path);
+        }
+    }
+    if (flags != 0 && (fseek(stream, FLAGS_OFFSET, 0) != 0 ||
+                       fputc(header[FLAGS_OFFSET] | flags, stream) == EOF)) {
         fclose(stream);
         return fail("cannot set command file flags", path);
     }

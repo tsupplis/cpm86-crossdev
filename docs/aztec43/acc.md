@@ -155,8 +155,8 @@ successful link, before publishing:
 | `-mfloat=` | Flag bits | Value | Meaning |
 | --- | --- | --- | --- |
 | `soft` | none | `00` | the program does not use the 8087 |
-| `auto` | 5 | `20` | allocate the 8087 to the program only if present |
-| `8087` | 5 and 6 | `60` | allocate the 8087 to the program even if absent |
+| `auto` | 6 | `40` | allocate the 8087 to the program only if present |
+| `8087` | 5 | `20` | require hardware; Concurrent CP/M rejects the command if absent |
 
 An explicit `-lm87s` or `-lm87` sets the same bits as `auto` or `8087`, whatever
 `-mfloat` says; the bits of several sources are combined.
@@ -218,8 +218,18 @@ Anything not listed is rejected, as is a `-W` for a tool that does not run.
 | as | `-S<n>` | squeeze passes | |
 | as | `-C` `-CA` `-CS` | listing to the console | |
 | ln | `-M` `-V` | no multiple-definition warnings; verbose | |
-| ln | `-S<hex>` | minimum stack+heap bytes | DOS link |
-| ln | `-X<hex>` | maximum stack+heap paragraphs | `dos2` `.exe` |
+| ln | `-S<hex>` | minimum stack+heap bytes | DOS link or `.cmd` |
+| ln | `-X<hex>` | maximum paragraphs of stack+heap for DOS or total DATA for CP/M-86 | `dos2` `.exe` or `.cmd` |
+
+For example, `acc -Wl,-S400 -Wl,-X200 main.o -o main.cmd` asks ln for
+1 KiB of stack and heap in addition to static data and an 8 KiB maximum
+for the entire DATA group. If the minimum exceeds the requested maximum,
+ln raises the maximum to match. Both operands are hexadecimal.
+
+Before publishing a `.cmd`, acc rejects a DATA length, minimum or maximum
+above 64 KiB, even with the default linker settings. Only ln sets those
+fields. If static data leaves too little room for the default stack and
+heap, use `-Wl,-S<hex>` with a size sufficient for the program.
 
 Managed by acc, never raw: `-A -B -D -I -O -S -n -ansi -3 +F +C +0..2 +L* +e* -c` (cc);
 `-O -I -D -186 -2 -ZAP -L* -X` (as); `-O -L -F -T -N -B -C -D -U -R +C +D -g -q` (ln).

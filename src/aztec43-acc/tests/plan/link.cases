@@ -738,6 +738,22 @@ publish: "E:\\u0001.cmd" -> "C:\\a.cmd"
 [exit 0]
 @end
 
+@case link-raw-cpm86-memory
+-###
+-toolroot=@ROOT@
+-Wl,-S400
+-Wl,-X200
+main.o
+@out
+acc: plan stage=link target=cpm86 model=small cpu=i8086
+acc: plan float=soft optimize=default debug=off
+acc: E: is a symbolic private workspace; no files are created
+tool: "D:\\bin\\ln.exe" "-f" "E:\\u0002.rsp"
+response: "E:\\u0002.rsp" "-o" "E:\\u0001.cmd" "-S" "400" "-X" "200" "D:\\lib\\begin86.o" "C:\\main.o" "D:\\lib\\c86.lib"
+publish: "E:\\u0001.cmd" -> "C:\\a.cmd"
+[exit 0]
+@end
+
 @case link-raw-dos-memory
 -###
 -toolroot=@ROOT@

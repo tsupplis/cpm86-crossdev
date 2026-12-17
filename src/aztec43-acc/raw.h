@@ -17,8 +17,8 @@ typedef enum { RAW_COMPILER, RAW_ASSEMBLER, RAW_LINKER } raw_tool_t;
 typedef struct {
     int assembly_stage;         /* -S */
     int large_data;             /* compact or large model */
-    int dos_link;               /* link target is DOS 1 or DOS 2 */
-    int dos2_exe;               /* link output is a DOS 2 .exe */
+    int allow_stack_size;       /* ln -S */
+    int allow_max_size;         /* ln -X */
 } raw_context_t;
 
 /*

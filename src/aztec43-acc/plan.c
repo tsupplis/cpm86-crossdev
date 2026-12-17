@@ -679,8 +679,8 @@ static int compile_input(const request_t *r, plan_context_t *ctx, plan_t *plan,
     }
     raw.assembly_stage = r->stage == STAGE_ASSEMBLY;
     raw.large_data = r->model == MODEL_COMPACT || r->model == MODEL_LARGE;
-    raw.dos_link = 0;
-    raw.dos2_exe = 0;
+    raw.allow_stack_size = 0;
+    raw.allow_max_size = 0;
     raw_options = kind == INPUT_C ? &r->cc_options : &r->as_options;
     for (i = 0; i < raw_options->count; ++i) {
         if (!raw_append(args, kind == INPUT_C ? RAW_COMPILER : RAW_ASSEMBLER,
@@ -850,7 +850,8 @@ static int link_inputs(const request_t *r, plan_context_t *ctx, plan_t *plan)
         if (cmd->align_product == 0)
             return 0;
     }
-    if (path_equal(suffix, ".cmd"))
+    cmd->is_cmd = path_equal(suffix, ".cmd");
+    if (cmd->is_cmd)
         cmd->header_flags = profile_cmd_flags(plan->target, r->floating);
     if (overlay_root &&
         (!add_word(&cmd->arguments, "+c") ||
@@ -862,8 +863,9 @@ static int link_inputs(const request_t *r, plan_context_t *ctx, plan_t *plan)
         return 0;
     raw.assembly_stage = 0;
     raw.large_data = r->model == MODEL_COMPACT || r->model == MODEL_LARGE;
-    raw.dos_link = plan->target != TARGET_CPM86;
-    raw.dos2_exe = plan->target == TARGET_DOS2 && path_equal(suffix, ".exe");
+    raw.allow_stack_size = cmd->is_cmd || plan->target != TARGET_CPM86;
+    raw.allow_max_size = cmd->is_cmd ||
+        (plan->target == TARGET_DOS2 && path_equal(suffix, ".exe"));
     for (i = 0; i < r->ln_options.count; ++i) {
         if (!raw_append(&cmd->arguments, RAW_LINKER, r->ln_options.items[i], &raw))
             return 0;
@@ -894,7 +896,7 @@ static int link_inputs(const request_t *r, plan_context_t *ctx, plan_t *plan)
                 /* The runtime is implied by the profile and linked last. */
                 if (profile_is_runtime(name))
                     return fail("select the target/model instead of an explicit stock C runtime", name);
-                if (path_equal(suffix, ".cmd"))
+                if (cmd->is_cmd)
                     cmd->header_flags |= profile_library_cmd_flags(plan->target, name);
                 if (!user_library(ctx, name, path))
                     return 0;

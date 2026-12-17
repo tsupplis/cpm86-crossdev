@@ -122,7 +122,7 @@ host overlays, and linker `-X` has no effect on it.
 ## 4. Public option map (driver → cc / as / ln)
 
 P4 status: every "probe" entry of section 5 passed its execution probe
-(`exec-check.sh`; the DOS build re-probes `-g` and `-Wl,-S` in
+(`exec-check.sh`; the DOS build re-probes `-g`, `-Wl,-S` and `-Wl,-X` in
 `exec-dos-check.sh`) and is enabled; allow-list in `raw.c`.
 
 Status: **keep** = already implemented and unchanged; **change** = behaviour
@@ -237,8 +237,8 @@ inputs.
 | `-T` | `.sym` symbol table | rejected (unowned side artifact) |
 | `-M` | no multiple-definition warnings | `-Wl,-M` (probe) |
 | `-N` | link despite undefined symbols | forbidden (breaks the success contract) |
-| `-S<hex>` | DOS minimum stack+heap | `-Wl,-S<hex>`, dos targets only (probe) |
-| `-X<hex>` | DOS 2 maximum paragraphs | `-Wl,-X<hex>`, `dos2` `.exe` only (probe) |
+| `-S<hex>` | minimum stack+heap bytes | `-Wl,-S<hex>`, DOS link or `.cmd` (probe) |
+| `-X<hex>` | maximum paragraphs (total DATA for `.cmd`) | `-Wl,-X<hex>`, `dos2` `.exe` or `.cmd` (probe) |
 | `-V` | verbose | `-Wl,-V` (probe) |
 | `-B`/`-C`/`-D`/`-U addr` | base and segment layout, ROM | rejected (custom layout out of scope) |
 | `-R`, `+C`, `+D` | overlay root table and reservations | managed by `-overlay-root` |

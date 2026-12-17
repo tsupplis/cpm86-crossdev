@@ -114,6 +114,30 @@ test -s debug.exe
 test -s debug.dbg
 "$emu" "$work/debug.exe"
 
+# Check the CMD DATA words written by ln, including MAX raised to MIN.
+dos_acc -target=cpm86 -Wl,-S400 -Wl,-X1 main.c -o small.cmd
+dos_acc -Wl,-S800 -Wl,-X200 main.c -o larger.cmd
+"$emu" "$work/small.cmd"
+data_limits() {
+    od -An -tu1 -j14 -N4 "$1" | awk 'NF == 4 { print $1+256*$2, $3+256*$4 }'
+}
+set -- $(data_limits small.cmd) $(data_limits larger.cmd)
+test "$1" -eq "$2"
+test "$(( $3 - $1 ))" -eq 64
+test "$4" -eq 512
+cp small.cmd keep.cmd
+status=0
+dos_acc -Wl,-X1001 main.c -o keep.cmd >max.log 2>&1 || status=$?
+test "$status" -eq 1
+grep -F 'CMD DATA exceeds 64 KiB' max.log
+cmp small.cmd keep.cmd
+printf 'unsigned char reserve[52000];\nint main(void) { return 0; }\n' > big.c
+status=0
+dos_acc big.c -o keep.cmd >big.log 2>&1 || status=$?
+test "$status" -eq 1
+grep -F 'CMD DATA exceeds 64 KiB' big.log
+cmp small.cmd keep.cmd
+
 for path in A??????; do
     if [ -d "$path" ]; then
         printf 'DOS acc left a private workspace: %s\n' "$path" >&2

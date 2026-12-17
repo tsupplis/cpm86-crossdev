@@ -636,7 +636,7 @@ int execute_plan(const request_t *request, const plan_t *plan)
             break;
         if (!dos_product(product, work, cmd->product) ||
             !dos_verify_product(product) ||
-            (cmd->header_flags != 0 &&
+            (cmd->is_cmd &&
              !cmdhdr_set_flags(product, cmd->header_flags))) {
             status = 1;
             break;

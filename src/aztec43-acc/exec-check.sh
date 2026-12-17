@@ -533,6 +533,31 @@ cp main.c raw/
     pass quiet.cmd
     run_acc -Wl,-S400 -Wl,-X1000 main.o -o memory.exe
     pass memory.exe
+    # In a CMD, -S adds bytes to the minimum and -X sets total paragraphs.
+    # Compare two links of the same object independently of library sizes.
+    run_acc -Wl,-S400 -Wl,-X200 main.o -o small.cmd
+    run_acc -target=cpm86 -Wl,-S800 -Wl,-X1000 main.o -o full.cmd
+    pass small.cmd
+    pass full.cmd
+    data_limits() {
+        od -An -tu1 -j14 -N4 "$1" | awk 'NF == 4 { print $1+256*$2, $3+256*$4 }'
+    }
+    set -- $(data_limits small.cmd) $(data_limits full.cmd)
+    test "$2" -eq 512
+    test "$4" -eq 4096
+    test "$(( $3 - $1 ))" -eq 64
+
+    # Reject either a MAX beyond 64 KiB or a default MIN pushed over by BSS.
+    cp small.cmd keep.cmd
+    fails -Wl,-X1001 main.o -o keep.cmd
+    grep -F 'CMD DATA exceeds 64 KiB' fails.log
+    cmp small.cmd keep.cmd
+    printf 'unsigned char reserve[52000];\nint main(void) { return 0; }\n' > big.c
+    fails big.c -o keep.cmd
+    grep -F 'CMD DATA exceeds 64 KiB' fails.log
+    cmp small.cmd keep.cmd
+    run_acc -Wl,-S400 big.c -o big.cmd
+    "$emu" big.cmd
     # -g: sdb information, published as .dbg beside the program.
     run_acc -g main.c -o debug.exe
     test -s debug.dbg

@@ -1,5 +1,5 @@
 /*
- * Header flags of a CP/M-86 command (.cmd) file.
+ * Header checks and flags of a CP/M-86 command (.cmd) file.
  *
  * ln does not set the flag byte, so acc ORs the bits a program needs into
  * the linked product, in the private workspace, before publishing it.  The
@@ -9,9 +9,9 @@
 #define CMDHDR_H
 
 /*
- * OR FLAGS into header byte 7Fh of the command file PATH, keeping the other
- * bits.  Fails (0, after a diagnostic) if PATH cannot be opened or does not
- * start like a command file.
+ * Reject a DATA group larger than one segment, even when FLAGS is zero.
+ * OR FLAGS into header byte 7Fh of PATH, keeping the other bits.
+ * Returns 0 after a diagnostic on failure.
  */
 int cmdhdr_set_flags(const char *path, int flags);
 

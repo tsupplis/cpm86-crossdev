@@ -779,13 +779,17 @@ acc: backend option is not allowed or its operand is invalid: -N
 [exit 1]
 @end
 
-@case err-raw-ln-stack-cpm86
+@case err-raw-ln-stack-cpm86-overlay
 -###
 -toolroot=@ROOT@
+-target=cpm86
+-overlay=ovraza.rsm
 -Wl,-S400
 main.o
+-o
+function.ovr
 @out
-acc: backend option needs a DOS link: -S400
+acc: backend option needs a DOS link or .cmd output: -S400
 [exit 1]
 @end
 
@@ -797,7 +801,34 @@ main.o
 -o
 hello.com
 @out
-acc: backend option needs a dos2 .exe link: -X100
+acc: backend option needs a dos2 .exe or .cmd output: -X100
+[exit 1]
+@end
+
+@case err-raw-ln-max-dos1
+-###
+-toolroot=@ROOT@
+-target=dos1
+-Wl,-X100
+main.o
+-o
+hello.exe
+@out
+acc: backend option needs a dos2 .exe or .cmd output: -X100
+[exit 1]
+@end
+
+@case err-raw-ln-max-cpm86-overlay
+-###
+-toolroot=@ROOT@
+-target=cpm86
+-overlay=ovraza.rsm
+-Wl,-X100
+main.o
+-o
+function.ovr
+@out
+acc: backend option needs a dos2 .exe or .cmd output: -X100
 [exit 1]
 @end
 

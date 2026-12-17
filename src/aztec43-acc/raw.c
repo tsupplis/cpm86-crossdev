@@ -16,8 +16,8 @@ typedef enum { OPERAND_NONE, OPERAND_DECIMAL, OPERAND_HEX } operand_t;
 /* Context requirements, combined as a bit mask. */
 #define NEEDS_ASSEMBLY 1        /* only with -S */
 #define NEEDS_LARGE_DATA 2      /* only with compact or large model */
-#define NEEDS_DOS 4             /* only when linking for DOS */
-#define NEEDS_DOS2_EXE 8        /* only when linking a DOS 2 .exe */
+#define NEEDS_STACK_SIZE 4
+#define NEEDS_MAX_SIZE 8
 
 typedef struct {
     raw_tool_t tool;
@@ -53,9 +53,9 @@ static const raw_option_t options[] = {
     /* ln: no multiple-definition warnings; verbose. */
     { RAW_LINKER, "-M", OPERAND_NONE, 0, 0 },
     { RAW_LINKER, "-V", OPERAND_NONE, 0, 0 },
-    /* ln: DOS minimum stack+heap bytes; DOS 2 maximum paragraphs (hex). */
-    { RAW_LINKER, "-S", OPERAND_HEX, 1, NEEDS_DOS },
-    { RAW_LINKER, "-X", OPERAND_HEX, 1, NEEDS_DOS2_EXE }
+    /* ln: minimum stack+heap bytes and maximum paragraphs (hex). */
+    { RAW_LINKER, "-S", OPERAND_HEX, 1, NEEDS_STACK_SIZE },
+    { RAW_LINKER, "-X", OPERAND_HEX, 1, NEEDS_MAX_SIZE }
 };
 
 #define OPTION_COUNT (sizeof(options) / sizeof(options[0]))
@@ -102,9 +102,9 @@ static int unmet(int needs, const char *arg)
         return fail("backend option needs -S", arg);
     if (needs & NEEDS_LARGE_DATA)
         return fail("backend option needs -mcmodel=compact or large", arg);
-    if (needs & NEEDS_DOS)
-        return fail("backend option needs a DOS link", arg);
-    return fail("backend option needs a dos2 .exe link", arg);
+    if (needs & NEEDS_STACK_SIZE)
+        return fail("backend option needs a DOS link or .cmd output", arg);
+    return fail("backend option needs a dos2 .exe or .cmd output", arg);
 }
 
 /* Find ARG's entry for TOOL, check operand and context, then append. */
@@ -132,10 +132,10 @@ int raw_append(word_list_t *args, raw_tool_t tool, const char *arg,
             unmet_needs &= ~NEEDS_ASSEMBLY;
         if (context->large_data)
             unmet_needs &= ~NEEDS_LARGE_DATA;
-        if (context->dos_link)
-            unmet_needs &= ~NEEDS_DOS;
-        if (context->dos2_exe)
-            unmet_needs &= ~NEEDS_DOS2_EXE;
+        if (context->allow_stack_size)
+            unmet_needs &= ~NEEDS_STACK_SIZE;
+        if (context->allow_max_size)
+            unmet_needs &= ~NEEDS_MAX_SIZE;
         if (unmet_needs != 0)
             return unmet(unmet_needs, arg);
         if (!option->separate)
