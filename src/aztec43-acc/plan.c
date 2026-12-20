@@ -155,7 +155,7 @@ static int paths(plan_context_t *ctx, word_list_t *dest, const word_list_t *user
  */
 static int temp_name(plan_t *plan, const char *suffix, char *out)
 {
-    if (plan->temps == PLAN_TEMP_LIMIT)
+    if (plan->temps < 0 || plan->temps >= PLAN_TEMP_LIMIT)
         return fail("too many workspace temporaries", NULL);
     sprintf(out, "E:\\u%04d.%s", ++plan->temps, suffix);
     return 1;
